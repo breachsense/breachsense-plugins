@@ -1,6 +1,7 @@
 {
   "name": "@breachsense/mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "mcpName": "io.github.breachsense/mcp",
   "description": "Breachsense MCP server: search stealer logs, combo lists, breach credentials, phishing captures, session cookies, leaked secrets, ransomware leaks, forum mentions, leaked documents and attack surface from any MCP client.",
   "type": "module",
   "license": "MIT",

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.breachsense/mcp",
+  "title": "Breachsense",
+  "description": "Search Breachsense breach data: stealer logs, combo lists, leaked credentials, secrets, dark web.",
+  "websiteUrl": "https://www.breachsense.com",
+  "repository": {
+    "url": "https://github.com/breachsense/breachsense-plugins",
+    "source": "github",
+    "subfolder": "mcp"
+  },
+  "version": "1.0.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@breachsense/mcp",
+      "version": "1.0.1",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        {
+          "name": "BREACHSENSE_API_KEY",
+          "description": "Breachsense license key. Optional if ~/.config/breachsense/license.md holds the key.",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}

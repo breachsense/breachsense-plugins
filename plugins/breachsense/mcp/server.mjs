@@ -36935,7 +36935,7 @@ var Throttle = class {
 };
 
 // src/version.ts
-var VERSION = "1.0.0";
+var VERSION = "1.0.1";
 
 // src/client.ts
 var MAX_BODY_BYTES = 20 * 1024 * 1024;
