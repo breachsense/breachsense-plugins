@@ -5,6 +5,8 @@ on:
     paths: ["mcp/**", "plugins/breachsense/mcp/**", ".github/workflows/mcp.yml"]
   push:
     tags: ["mcp-v*"]
+  # Run by hand AFTER the staged npm version is approved: lists that version in the official MCP Registry.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -34,7 +36,7 @@ jobs:
   # It goes live when a maintainer approves it with 2FA on npmjs.com (Staged Packages tab).
   # No job in this workflow uses a repository secret, so fork PRs cannot reach any key.
   release:
-    if: startsWith(github.ref, 'refs/tags/mcp-v')
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/mcp-v')
     needs: check
     runs-on: ubuntu-latest   # trusted publishing requires GitHub-hosted runners
     permissions:
@@ -77,3 +79,37 @@ jobs:
           gh release create "$GITHUB_REF_NAME" breachsense.mcpb dist/sbom.cdx.json \
             --title "Breachsense MCP $v" \
             --notes "Run it from any MCP client: \`npx -y @breachsense/mcp@$v\` (the npm version goes live once a maintainer approves the staged release). Claude Desktop: download breachsense.mcpb and open it. SBOM of everything bundled: sbom.cdx.json (CycloneDX 1.5). Setup for each AI tool: https://github.com/breachsense/breachsense-plugins/tree/main/mcp#readme"
+
+  # Official MCP Registry (registry.modelcontextprotocol.io). Signs in with GitHub Actions OIDC, so no token;
+  # that is also the only login that can publish to the org namespace io.github.breachsense/*.
+  # The registry checks that the npm package version named in server.json exists and declares the same
+  # mcpName, so run this only after `npm stage approve`.
+  registry:
+    if: github.event_name == 'workflow_dispatch'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: mcp
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.9
+      MCP_PUBLISHER_SHA256: 4d527ca8f1ced0394c962dc925c2a4a4addef441cbefd62501c875e9481823a8
+    steps:
+      - uses: actions/checkout@v4
+      - name: npm already serves this version with the matching mcpName
+        run: |
+          v=$(node -p "require('./server.json').version")
+          name=$(node -p "require('./server.json').name")
+          got=$(npm view "@breachsense/mcp@$v" mcpName)
+          if [ "$got" != "$name" ]; then echo "npm @breachsense/mcp@$v has mcpName '$got', need '$name'. Approve the staged release first."; exit 1; fi
+      - name: Install mcp-publisher (pinned, checksum-verified)
+        run: |
+          curl -fsSL -o /tmp/mcp-publisher.tgz "https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}/mcp-publisher_linux_amd64.tar.gz"
+          echo "${MCP_PUBLISHER_SHA256}  /tmp/mcp-publisher.tgz" | sha256sum -c -
+          tar xzf /tmp/mcp-publisher.tgz -C /tmp mcp-publisher
+      - run: /tmp/mcp-publisher validate
+      - run: /tmp/mcp-publisher login github-oidc
+      - run: /tmp/mcp-publisher publish

@@ -48,4 +48,31 @@ describe("package metadata", () => {
       expect(workflow).not.toMatch(/NPM_TOKEN|NODE_AUTH_TOKEN/);
     });
   });
+
+  // The official MCP Registry checks these at publish time; a mismatch only shows up when the
+  // registry job runs after a release, so check them on every PR.
+  describe("official MCP Registry metadata (server.json)", () => {
+    const server = JSON.parse(readFileSync(new URL("../server.json", import.meta.url), "utf8"));
+
+    it("server.json name equals package.json mcpName, in the org namespace", () => {
+      expect(pkg.mcpName).toBe("io.github.breachsense/mcp");
+      expect(server.name).toBe(pkg.mcpName);
+    });
+
+    it("server.json versions equal package.json", () => {
+      expect(server.version).toBe(pkg.version);
+      expect(server.packages).toHaveLength(1);
+      expect(server.packages[0]).toMatchObject({ registryType: "npm", identifier: pkg.name, version: pkg.version, transport: { type: "stdio" } });
+    });
+
+    it("description fits the registry's 100-character limit", () => {
+      expect(server.description.length).toBeLessThanOrEqual(100);
+    });
+
+    it("the key variable is marked secret", () => {
+      const key = server.packages[0].environmentVariables.find((e: { name: string }) => e.name === "BREACHSENSE_API_KEY");
+      expect(key).toMatchObject({ isSecret: true });
+    });
+  });
 });
+

@@ -247,6 +247,36 @@ These connect only to hosted MCP servers. A hosted Breachsense endpoint is plann
 
 Searches with `count_only` are free, and so are searches for `example.com` and `test.com`, so you can test your setup at no cost.
 
+## Privacy Policy
+
+The Breachsense MCP server, Claude Code plugin and skill run on your own computer. This section explains what they do with data. Breachsense's handling of the data it receives is covered by the [Breachsense Privacy Policy](https://www.breachsense.com/privacy-policy/).
+
+**What is collected and where it goes**
+
+- Your license key, and the parameters of each request you or your AI assistant make (for example a domain, email address or date filter), are sent over HTTPS to the Breachsense API at `api.breachsense.com`, and nowhere else.
+- When you download a leaked document, the file is fetched from a short-lived signed link to Breachsense's cloud storage (Amazon S3 or Linode Object Storage). Your license key is not sent with that request.
+- The server sends no telemetry, analytics or usage data to Breachsense or anyone else.
+
+**How it is used and stored**
+
+- The license key is read from the `BREACHSENSE_API_KEY` environment variable or `~/.config/breachsense/license.md`. It is never written anywhere, logged or shown back.
+- Search results are kept in memory for the current session only, so your assistant can read the full result. They are discarded when the session ends. Nothing is written to disk.
+- The Breachsense API records each counted request (time, endpoint, IP address and client name) in your account's usage audit log, which you can read with the `get_usage` tool. Breachsense keeps that log for 35 days.
+
+**Third-party sharing**
+
+- The server shares no data with third parties.
+- Tool results go to the AI application and model you choose to use (for example Claude, ChatGPT, Gemini or Copilot), which handle them under that provider's own terms and privacy policy.
+
+**Retention**
+
+- On your computer: none beyond the running session.
+- At Breachsense: the 35-day usage audit log, plus processing under the [Breachsense Privacy Policy](https://www.breachsense.com/privacy-policy/).
+
+**Contact**
+
+Questions about privacy or data handling: support@breachsense.com.
+
 ## Support
 
 - Issues: https://github.com/breachsense/breachsense-plugins/issues
